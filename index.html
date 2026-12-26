@@ -3,47 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MX11 Smooth Print</title>
+<title>MX11 Точная печать</title>
 <style>
 :root{--y:#FFD600;--bg:#F5F5F5;--t:#1A1A1A;--m:#6B6B6B;--err:#D32F2F;--ok:#2E7D32;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--t);min-height:100vh;display:flex;justify-content:center;padding:14px}
-.app{width:100%;max-width:480px;background:#fff;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:18px;display:flex;flex-direction:column;min-height:82vh}
+body{margin:0;font-family:-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--t);min-height:100vh;display:flex;justify-content:center;padding:12px}
+.app{width:100%;max-width:480px;background:#fff;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:18px;display:flex;flex-direction:column;min-height:84vh}
 .step{display:none;flex-direction:column;flex:1}
 .step.active{display:flex}
 h2{font-size:21px;font-weight:700;margin:0 0 6px}
-.sub{font-size:14px;color:var(--m);margin:0 0 16px;line-height:1.4}
-.btn{border:none;border-radius:var(--r);padding:15px 18px;font-size:16px;font-weight:600;cursor:pointer;width:100%;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.sub{font-size:14px;color:var(--m);margin:0 0 14px;line-height:1.4}
+.btn{border:none;border-radius:var(--r);padding:15px 16px;font-size:16px;font-weight:600;cursor:pointer;width:100%;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn:active{transform:scale(.98)}
 .btn-y{background:var(--y);color:var(--t)}
 .btn-w{background:#fff;color:var(--t);border:2px solid #E0E0E0}
 .btn:disabled{opacity:.45}
 .row-b{margin-top:auto;padding-top:14px;border-top:1px solid #EEE;display:flex;gap:10px}
 .row-b .btn{flex:1}
-.st{padding:11px 14px;border-radius:12px;font-size:14px;margin-bottom:14px;background:#F0F0F0;color:var(--m)}
+.st{padding:11px 14px;border-radius:12px;font-size:14px;margin-bottom:12px;background:#F0F0F0;color:var(--m);line-height:1.4}
 .st.err{background:#FDECEA;color:var(--err)}
 .st.ok{background:#E8F5E9;color:var(--ok)}
 .dev{font-weight:700;font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .dot{width:10px;height:10px;border-radius:50%;background:#CCC}
 .dot.on{background:var(--ok)}
 .card{background:#FAFAFA;border-radius:var(--r);padding:14px;margin-bottom:12px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.opt{background:#fff;border:2px solid #E0E0E0;border-radius:var(--r);padding:16px 10px;text-align:center;cursor:pointer;font-weight:600;font-size:15px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.opt{background:#fff;border:2px solid #E0E0E0;border-radius:var(--r);padding:15px 8px;text-align:center;cursor:pointer;font-weight:600;font-size:15px}
 .opt.sel{border-color:var(--y);background:#FFFDE7}
 label{display:block;font-size:13px;font-weight:600;color:var(--m);margin-bottom:6px}
-input[type=number],input[type=text]{width:100%;padding:13px 15px;border:2px solid #E0E0E0;border-radius:12px;font-size:17px;font-family:inherit;background:#fff;outline:none}
+input[type=number],input[type=text]{width:100%;padding:13px 15px;border:2px solid #E0E0E0;border-radius:12px;font-size:17px;font-weight:600;font-family:inherit;background:#fff;outline:none}
 input:focus{border-color:var(--y)}
 input[type=range]{width:100%;accent-color:var(--y);height:34px}
-.lock-box{background:#FFFDE7;border:2px solid var(--y);border-radius:12px;padding:12px;font-weight:600;font-size:15px;text-align:center;margin-bottom:12px}
+.lock-box{background:#FFFDE7;border:2px solid var(--y);border-radius:12px;padding:11px;font-weight:600;font-size:14px;text-align:center;margin-bottom:12px}
 .cw{background:#222;border-radius:var(--r);padding:8px;display:flex;justify-content:center;margin-bottom:10px;overflow:hidden}
 canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FFF}
 .rng{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.rng label{margin:0;flex:0 0 82px}
+.rng label{margin:0;flex:0 0 92px}
 .rng input[type=range]{flex:1}
-.rng .v{flex:0 0 46px;text-align:right;font-size:13px;color:var(--m)}
+.rng .v{flex:0 0 48px;text-align:right;font-size:13px;color:var(--m)}
 .hint{font-size:12px;color:var(--m);line-height:1.4;margin-top:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#fff;border:1.5px solid #DDD;border-radius:10px;padding:7px 11px;font-size:14px;font-weight:600;cursor:pointer}
+.chip:active{background:#FFFDE7;border-color:var(--y)}
 .dark-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.dark-btn{padding:12px;border-radius:12px;border:2px solid #E0E0E0;background:#fff;font-weight:600;font-size:14px;cursor:pointer;text-align:center}
+.dark-btn{padding:11px;border-radius:12px;border:2px solid #E0E0E0;background:#fff;font-weight:600;font-size:14px;cursor:pointer;text-align:center}
 .dark-btn.sel{border-color:var(--y);background:#FFFDE7}
 .hidden{display:none!important}
 </style>
@@ -51,7 +54,7 @@ canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FF
 <body>
 <div class="app">
 
-  <!-- 1: Подключение -->
+  <!-- ШАГ 1 -->
   <div class="step active" id="s1">
     <h2>Подключить принтер</h2>
     <p class="sub">Включите MX11 и разрешите Bluetooth. Fun Print должен быть закрыт.</p>
@@ -60,81 +63,112 @@ canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FF
     <button class="btn btn-y" id="btnConn">🔗 Подключить принтер</button>
     <button class="btn btn-w" id="btnReconn" style="margin-top:8px;display:none">🔄 Переподключить</button>
     <button class="btn btn-w" id="btnDisc" style="margin-top:8px;display:none">✖ Отключить</button>
-    <div class="hint">Если MX11 не в списке — выключите и включите принтер.</div>
-    <div class="row-b"><button class="btn btn-y" id="go2" disabled>Далее → Размер</button></div>
+    <div class="hint">Если принтер не появляется — выключите и включите MX11. Если крышка открыта, приложение покажет ошибку при печати.</div>
+    <div class="row-b"><button class="btn btn-y" id="go2" disabled>Далее → Бумага</button></div>
   </div>
 
-  <!-- 2: Точный размер -->
+  <!-- ШАГ 2 -->
   <div class="step" id="s2">
-    <h2>Точный размер</h2>
-    <p class="sub">Ширина всегда 48 мм (384 точки). Вы задаёте только длину в миллиметрах.</p>
-    <div class="lock-box">📏 Ширина: 48 мм (384 точки) — всегда весь лист</div>
-    <div class="card">
-      <label for="lenMm">Длина, мм</label>
-      <input type="number" id="lenMm" value="20.3" step="0.125" min="3" max="300" inputmode="decimal">
-      <div class="hint" id="lenHint"></div>
-    </div>
+    <h2>Бумага</h2>
+    <p class="sub">Выберите тип бумаги. Ширина всегда 48 мм (384 точки).</p>
     <div class="opts">
       <div class="opt sel" data-p="sticker">🏷️ Клеящаяся</div>
       <div class="opt" data-p="plain">📄 Обычная</div>
     </div>
-    <div class="hint">Подача после печати: 0 строк (длина строго по заданию).</div>
+    <div class="card">
+      <label for="feedMm2">Выпустить ленту после печати, мм</label>
+      <input type="number" id="feedMm2" value="5" step="1" min="0" max="30" inputmode="decimal">
+      <div class="hint">Чтобы после печати лента чуть вышла и её было удобно оторвать.</div>
+    </div>
     <div class="row-b">
-      <button class="btn btn-w" data-b="1">← Назад</button>
-      <button class="btn btn-y" data-n="3">Далее → Фото</button>
+      <button class="btn btn-w" data-back="1">← Назад</button>
+      <button class="btn btn-y" data-next="3">Далее → Длина</button>
     </div>
   </div>
 
-  <!-- 3: Фото -->
+  <!-- ШАГ 3 -->
   <div class="step" id="s3">
+    <h2>Длина наклейки</h2>
+    <p class="sub">Ширина 48 мм ставится сама. Введите любую длину в миллиметрах.</p>
+    <div class="lock-box">📏 Ширина: 48 мм (384 точки) — всегда весь лист</div>
+    <div class="card">
+      <label for="lenMm">Длина, мм</label>
+      <input type="number" id="lenMm" value="20" step="0.125" min="1" max="500" inputmode="decimal">
+      <div class="chips">
+        <div class="chip" data-l="10">10 мм</div>
+        <div class="chip" data-l="20">20 мм</div>
+        <div class="chip" data-l="30">30 мм</div>
+        <div class="chip" data-l="50">50 мм</div>
+        <div class="chip" data-l="100">100 мм</div>
+      </div>
+      <div class="hint" id="lenHint"></div>
+    </div>
+    <div class="row-b">
+      <button class="btn btn-w" data-back="2">← Назад</button>
+      <button class="btn btn-y" data-next="4">Далее → Фото</button>
+    </div>
+  </div>
+
+  <!-- ШАГ 4 -->
+  <div class="step" id="s4">
     <h2>Загрузить фото</h2>
-    <p class="sub">Фото автоматически заполняет всю ширину 48 мм и всю заданную длину (лишнее обрезается, без растяжения).</p>
+    <p class="sub">Фото заполнит весь лист по ширине 48 мм и вашей длине без растяжения.</p>
     <input type="file" id="file" accept="image/*" style="display:none">
     <button class="btn btn-y" id="pick">📷 Выбрать фото</button>
     <div id="edArea" class="hidden" style="margin-top:12px">
-      <div class="cw"><canvas id="edC" width="384" height="162"></canvas></div>
+      <div class="cw"><canvas id="edC" width="384" height="160"></canvas></div>
       <div class="rng">
         <label>Поворот</label>
-        <button class="btn btn-w" id="rot" style="width:auto;padding:8px 12px;font-size:14px">↻ 90°</button>
+        <button class="btn btn-w" id="rot" style="width:auto;padding:8px 14px;font-size:14px">↻ 90°</button>
       </div>
       <div class="rng"><label>Сдвиг X</label><input type="range" id="ox" min="-100" max="100" value="0"><span class="v" id="oxV">0</span></div>
       <div class="rng"><label>Сдвиг Y</label><input type="range" id="oy" min="-100" max="100" value="0"><span class="v" id="oyV">0</span></div>
       <div class="card">
         <label for="cap">Надпись (необязательно)</label>
         <input type="text" id="cap" maxlength="30" placeholder="Например: Спасибо!">
-        <div class="rng" style="margin-top:8px"><label>Размер</label><input type="range" id="capSz" min="8" max="36" value="16"><span class="v" id="capSzV">16</span></div>
+        <div class="rng" style="margin-top:8px"><label>Размер</label><input type="range" id="capSz" min="8" max="40" value="16"><span class="v" id="capSzV">16</span></div>
       </div>
     </div>
     <div class="row-b">
-      <button class="btn btn-w" data-b="2">← Назад</button>
-      <button class="btn btn-y" id="go4" disabled>Далее → Предпросмотр</button>
+      <button class="btn btn-w" data-back="3">← Назад</button>
+      <button class="btn btn-y" id="go5" disabled>Далее → Предпросмотр</button>
     </div>
   </div>
 
-  <!-- 4: Предпросмотр и печать -->
-  <div class="step" id="s4">
+  <!-- ШАГ 5 -->
+  <div class="step" id="s5">
     <h2>Предпросмотр</h2>
-    <p class="sub">Так ляжет на бумагу: ровно заданная длина, чёрно-белый режим.</p>
-    <div class="cw"><canvas id="pvC" width="384" height="162"></canvas></div>
+    <p class="sub">Так изображение будет напечатано (1-битный чёрно-белый режим).</p>
+    <div class="cw"><canvas id="pvC" width="384" height="160"></canvas></div>
     <div class="hint" id="pvInfo" style="margin-bottom:6px"></div>
     <div class="st" id="modeSt" style="margin-bottom:10px"></div>
+    <div class="row-b">
+      <button class="btn btn-w" data-back="4">← Назад</button>
+      <button class="btn btn-y" data-next="6">Печать →</button>
+    </div>
+  </div>
+
+  <!-- ШАГ 6 -->
+  <div class="step" id="s6">
+    <h2>Печать</h2>
+    <p class="sub">Выберите насыщенность и количество копий.</p>
     <div class="card">
-      <label>Чернота печати</label>
+      <label>Насыщенность</label>
       <div class="dark-grid">
         <div class="dark-btn" data-d="0">🌤 Послабее</div>
         <div class="dark-btn sel" data-d="1">✅ Норма</div>
         <div class="dark-btn" data-d="2">🌑 Темнее</div>
         <div class="dark-btn" data-d="3">⚫ Чёрным-чёрным</div>
       </div>
-      <div class="hint">Для Ч/Б рисунков белое остаётся белым, чёрное — сплошным. Для фото добавляется мягкий дизеринг.</div>
+      <div class="hint">Для чётких Ч/Б рисунков белое остаётся белым, чёрное — плотным. Для фото — плавный дизеринг.</div>
     </div>
     <div class="card">
-      <label for="copies">Копии</label>
+      <label for="copies">Количество копий</label>
       <input type="number" id="copies" value="1" min="1" max="10" step="1">
     </div>
     <div class="st" id="prSt">Готов к печати</div>
-    <button class="btn btn-y" id="btnPrint">🖨️ Напечатать плавно</button>
-    <div class="row-b"><button class="btn btn-w" data-b="3">← Назад</button></div>
+    <button class="btn btn-y" id="btnPrint">🖨️ Напечатать</button>
+    <div class="row-b"><button class="btn btn-w" data-back="5">← Назад</button></div>
   </div>
 
 </div>
@@ -142,28 +176,36 @@ canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FF
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-const W=384;
+const W=384; // 48 мм, 8 точек/мм
 const st={
-  dev:null,srv:null,wr:null,connected:false,
-  paper:'sticker',lenMm:20.3,
+  dev:null,srv:null,wr:null,connected:false,printing:false,errorMsg:'',
+  paper:'sticker',lenMm:20,feedMm:5,
   img:null,rot:0,ox:0,oy:0,cap:'',capSz:16,
-  dark:1,bits:null,rows:162,isLineArt:false
+  dark:1,bits:null,rows:160
 };
 
-const steps={1:$('#s1'),2:$('#s2'),3:$('#s3'),4:$('#s4')};
+const steps={1:$('#s1'),2:$('#s2'),3:$('#s3'),4:$('#s4'),5:$('#s5'),6:$('#s6')};
+
 function show(n){
   Object.values(steps).forEach(e=>e.classList.remove('active'));
   steps[n].classList.add('active');
-  if(n===4) buildPreview();
+  if(n===5) buildPreview();
 }
 
-$$('[data-b]').forEach(b=>b.onclick=()=>show(+b.dataset.b));
-$$('[data-n]').forEach(b=>b.onclick=()=>{
-  if(+b.dataset.n===3) updateLen();
-  show(+b.dataset.n);
+// Навигация
+$$('[data-back]').forEach(b=>b.onclick=()=>show(+b.dataset.back));
+$$('[data-next]').forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.next;
+  if(n===3){ readFeed(); }
+  if(n===4){ updateLen(); }
+  if(n===6){
+    if(!st.connected){ alert('Сначала подключите принтер'); show(1); return; }
+    if(!st.img){ alert('Сначала выберите фото'); return; }
+  }
+  show(n);
 });
 
-// 1. Bluetooth
+// 1. Подключение
 const cSt=$('#connSt'), devBox=$('#devBox'), dot=$('#dot'), devName=$('#devName'),
       btnConn=$('#btnConn'), btnReconn=$('#btnReconn'), btnDisc=$('#btnDisc'), go2=$('#go2');
 
@@ -180,17 +222,22 @@ function setConn(ok,name){
   go2.disabled=!ok;
 }
 
+function showErr(msg){
+  st.errorMsg=msg||'';
+  cSt.textContent=msg||'Ошибка принтера';
+  cSt.className='st err';
+  $('#prSt').textContent=msg||'Ошибка принтера';
+  $('#prSt').className='st err';
+}
+
 async function connect(rec=false){
   try{
-    if(!navigator.bluetooth){
-      cSt.textContent='Web Bluetooth недоступен. Нужен Chrome и https или localhost.';
-      cSt.className='st err'; return;
-    }
-    if(rec&&st.dev){
+    if(!navigator.bluetooth){ showErr('Web Bluetooth недоступен. Нужен Chrome и HTTPS/localhost.'); return; }
+    if(rec && st.dev){
       cSt.textContent='Переподключение…'; cSt.className='st';
       await st.dev.gatt.connect(); await initGatt(); return;
     }
-    cSt.textContent='Выберите MX11…'; cSt.className='st';
+    cSt.textContent='Выберите MX11 в списке…'; cSt.className='st';
     const d=await navigator.bluetooth.requestDevice({
       filters:[{namePrefix:'MX11'},{namePrefix:'mx11'},{namePrefix:'MX'}],
       optionalServices:[0xae30,0xaf30]
@@ -198,10 +245,10 @@ async function connect(rec=false){
     st.dev=d;
     d.addEventListener('gattserverdisconnected',()=>{
       setConn(false);
-      cSt.textContent='Связь потеряна. Нажмите «Переподключить».';
-      cSt.className='st err';
+      if(st.printing) showErr('Связь с принтером потеряна во время печати. Проверьте крышку и подключение.');
+      else { cSt.textContent='Связь потеряна. Нажмите «Переподключить».'; cSt.className='st err'; }
     });
-    cSt.textContent='Подключение…';
+    cSt.textContent='Подключение…'; cSt.className='st';
     st.srv=await d.gatt.connect();
     await initGatt();
   }catch(e){
@@ -219,44 +266,88 @@ async function initGatt(){
       let nt;
       try{ nt=await srv.getCharacteristic(0xae02); }catch(_){ nt=await srv.getCharacteristic(0xaf02); }
       await nt.startNotifications();
+      nt.addEventListener('characteristicvaluechanged',onNotify);
     }catch(_){}
     setConn(true, st.dev.name||'MX11');
   }catch(e){
-    cSt.textContent='Не найден сервис MX11.'; cSt.className='st err'; setConn(false);
+    showErr('Не найден сервис MX11 (0xAE30/0xAF30).'); setConn(false);
   }
 }
 
-btnConn.onclick=()=>connect(false);
-btnReconn.onclick=()=>connect(true);
-btnDisc.onclick=()=>{ if(st.dev&&st.dev.gatt.connected) st.dev.gatt.disconnect(); setConn(false); };
-
-// ИСПРАВЛЕНО: обработчик кнопки «Далее → Размер»
-go2.onclick=()=>{
-  if(!st.connected){ alert('Сначала подключите принтер'); return; }
-  updateLen();
-  show(2);
-};
-
-// 2. Размер
-const lenEl=$('#lenMm'), lenHint=$('#lenHint');
-function calcRows(mm){ return Math.max(1, Math.round(mm*8)); }
-function updateLen(){
-  let v=parseFloat(lenEl.value.replace(',','.'));
-  if(!v||v<3||v>300){ v=20.3; lenEl.value='20.3'; }
-  st.lenMm=v;
-  st.rows=calcRows(v);
-  const realMm=st.rows/8;
-  lenHint.textContent=`Строк: ${st.rows} → точная длина: ${realMm.toFixed(3).replace('.',',')} мм (1 строка = 0,125 мм)`;
-  if(st.img) drawEd();
+// Обработка уведомлений принтера (ошибки/крышка)
+function onNotify(e){
+  const d=new Uint8Array(e.target.value.buffer);
+  if(d.length<4 || d[0]!==0x51 || d[1]!==0x78) return;
+  const cmd=d[2];
+  // Пакет статуса/ошибки 0x00
+  if(cmd===0x00){
+    // Коды ошибок в байтах статуса (крышка/бумага/перегрев)
+    const b4=d[4]||0, b5=d[5]||0, b6=d[6]||0;
+    if(b4===0x04 || b5===0x04 || b6===0x04){
+      if(st.printing) throwStop('Крышка принтера открыта! Закройте крышку и подключитесь заново.');
+      else showErr('Крышка принтера открыта!');
+    } else if(b4===0x08 || b5===0x08){
+      if(st.printing) throwStop('В принтере нет бумаги или замятие.');
+      else showErr('В принтере нет бумаги.');
+    } else if(b4===0x10 || b5===0x10){
+      if(st.printing) throwStop('Принтер перегрелся. Подождите и попробуйте снова.');
+      else showErr('Принтер перегрелся.');
+    }
+  }
 }
-lenEl.oninput=updateLen;
+
+let abortPrint=false;
+function throwStop(msg){
+  abortPrint=true;
+  st.printing=false;
+  showErr(msg);
+}
+
+btnConn.onclick=()=>connect(false);
+btnReconn.onclick=()=>{ abortPrint=false; st.errorMsg=''; connect(true); };
+btnDisc.onclick=()=>{ if(st.dev && st.dev.gatt.connected) st.dev.gatt.disconnect(); setConn(false); };
+go2.onclick=()=>{ if(!st.connected) return; show(2); };
+
+// 2. Бумага и выпуск
+const feedEl=$('#feedMm2');
+function readFeed(){
+  let v=parseFloat((feedEl.value||'5').replace(',','.'));
+  if(isNaN(v)||v<0) v=0;
+  if(v>30) v=30;
+  st.feedMm=v;
+}
+feedEl.oninput=readFeed;
 $$('.opt[data-p]').forEach(o=>o.onclick=()=>{
   $$('.opt[data-p]').forEach(x=>x.classList.remove('sel'));
   o.classList.add('sel'); st.paper=o.dataset.p;
 });
 
-// 3. Фото
-const fileEl=$('#file'), edArea=$('#edArea'), edC=$('#edC'), go4=$('#go4');
+// 3. Длина в мм (без принудительного сброса)
+const lenEl=$('#lenMm'), lenHint=$('#lenHint');
+function calcRows(mm){ return Math.max(1, Math.round(mm*8)); }
+function updateLen(){
+  const raw=lenEl.value.replace(',','.').trim();
+  let v=parseFloat(raw);
+  if(isNaN(v) || v<=0){
+    lenHint.textContent='Введите длину в мм (например 12.5)';
+    return;
+  }
+  if(v<1) v=1;
+  if(v>500) v=500;
+  st.lenMm=v;
+  st.rows=calcRows(v);
+  const real=st.rows/8;
+  lenHint.textContent=`Строк: ${st.rows} → будет напечатано ровно ${real.toFixed(3).replace('.',',')} мм (1 строка = 0,125 мм)`;
+  if(st.img) drawEd();
+}
+lenEl.oninput=updateLen;
+$$('.chip[data-l]').forEach(c=>c.onclick=()=>{
+  lenEl.value=c.dataset.l;
+  updateLen();
+});
+
+// 4. Фото
+const fileEl=$('#file'), edArea=$('#edArea'), edC=$('#edC'), go5=$('#go5');
 $('#pick').onclick=()=>fileEl.click();
 fileEl.onchange=e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -266,26 +357,23 @@ fileEl.onchange=e=>{
     im.onload=()=>{
       st.img=im; st.rot=0; st.ox=0; st.oy=0; st.cap='';
       $('#cap').value=''; resetCtrl();
-      edArea.classList.remove('hidden'); go4.disabled=false;
-      drawEd();
+      edArea.classList.remove('hidden'); go5.disabled=false;
+      updateLen(); drawEd();
     };
     im.src=ev.target.result;
   };
   fr.readAsDataURL(f);
 };
-
-// ИСПРАВЛЕНО: обработчик кнопки «Далее → Предпросмотр»
-go4.onclick=()=>{
+go5.onclick=()=>{
   if(!st.img){ alert('Сначала выберите фото'); return; }
-  show(4);
+  updateLen();
+  show(5);
 };
-
 function resetCtrl(){
   $('#ox').value=0; $('#oxV').textContent='0';
   $('#oy').value=0; $('#oyV').textContent='0';
   $('#capSz').value=16; $('#capSzV').textContent='16';
 }
-
 $('#rot').onclick=()=>{ st.rot=(st.rot+90)%360; drawEd(); };
 $('#ox').oninput=e=>{ st.ox=+e.target.value; $('#oxV').textContent=e.target.value; drawEd(); };
 $('#oy').oninput=e=>{ st.oy=+e.target.value; $('#oyV').textContent=e.target.value; drawEd(); };
@@ -293,11 +381,9 @@ $('#cap').oninput=e=>{ st.cap=e.target.value; drawEd(); };
 $('#capSz').oninput=e=>{ st.capSz=+e.target.value; $('#capSzV').textContent=e.target.value; drawEd(); };
 
 function drawImg(ctx,w,h){
-  const im=st.img;
-  if(!im) return;
+  const im=st.img; if(!im) return;
   const iw=im.width, ih=im.height, rad=st.rot*Math.PI/180;
-  const dw=st.rot%180===0?iw:ih;
-  const dh=st.rot%180===0?ih:iw;
+  const dw=st.rot%180===0?iw:ih, dh=st.rot%180===0?ih:iw;
   const scale=Math.max(w/dw, h/dh);
   const fw=dw*scale, fh=dh*scale;
   ctx.save();
@@ -308,12 +394,10 @@ function drawImg(ctx,w,h){
   if(st.cap){
     ctx.fillStyle='#000';
     ctx.font=`bold ${st.capSz}px sans-serif`;
-    ctx.textAlign='center';
-    ctx.textBaseline='bottom';
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
     ctx.fillText(st.cap, w/2, h-4);
   }
 }
-
 function drawEd(){
   if(!st.img) return;
   const h=st.rows;
@@ -323,7 +407,7 @@ function drawEd(){
   drawImg(ctx,W,h);
 }
 
-// 4. Предпросмотр и умный Ч/Б
+// 5. Предпросмотр и умный Ч/Б
 const pvC=$('#pvC'), pvInfo=$('#pvInfo'), modeSt=$('#modeSt'), prSt=$('#prSt');
 $$('.dark-btn').forEach(b=>b.onclick=()=>{
   $$('.dark-btn').forEach(x=>x.classList.remove('sel'));
@@ -335,7 +419,6 @@ function buildPreview(){
   const h=st.rows;
   pvC.width=W; pvC.height=h;
   const pctx=pvC.getContext('2d');
-
   const off=document.createElement('canvas');
   off.width=W; off.height=h;
   const octx=off.getContext('2d');
@@ -346,25 +429,23 @@ function buildPreview(){
   const gray=new Uint8Array(W*h);
   let mids=0;
   for(let i=0;i<id.data.length;i+=4){
-    const l=0.299*id.data[i]+0.587*id.data[i+1]+0.114*id.data[i+2];
-    const v=Math.round(l);
-    gray[i/4]=v;
-    if(v>12 && v<243) mids++;
+    const l=Math.round(0.299*id.data[i]+0.587*id.data[i+1]+0.114*id.data[i+2]);
+    gray[i/4]=l;
+    if(l>12 && l<243) mids++;
   }
-
-  st.isLineArt = (mids / gray.length) < 0.12;
+  const lineArt=(mids/gray.length)<0.12;
   let bits;
-  if(st.isLineArt){
-    const thr = st.dark===0?150:(st.dark===1?128:(st.dark===2?105:85));
-    bits = new Uint8Array(W*h);
+  if(lineArt){
+    const thr=st.dark===0?150:(st.dark===1?128:(st.dark===2?105:85));
+    bits=new Uint8Array(W*h);
     for(let i=0;i<gray.length;i++){
       if(gray[i]>=243){ bits[i]=0; continue; }
       if(gray[i]<=12){ bits[i]=1; continue; }
-      bits[i] = gray[i] < thr ? 1 : 0;
+      bits[i]=gray[i]<thr?1:0;
     }
-    modeSt.textContent='Режим: чёткий Ч/Б рисунок (без шума, белое не засыпается)';
+    modeSt.textContent='Режим: чёткий Ч/Б рисунок (белое не засыпается)';
     modeSt.className='st ok';
-  } else {
+  }else{
     const proc=new Float32Array(W*h);
     for(let i=0;i<gray.length;i++){
       let l=gray[i];
@@ -375,8 +456,7 @@ function buildPreview(){
       else if(st.dark===3) l=(l-128)*1.45+108;
       proc[i]=Math.max(16, Math.min(242, l));
     }
-    const thr=128;
-    bits = ditherProtected(proc, gray, W, h, thr);
+    bits=ditherProtected(proc, gray, W, h);
     modeSt.textContent='Режим: фото (плавный дизеринг, белое и чёрное сохранены)';
     modeSt.className='st';
   }
@@ -387,11 +467,11 @@ function buildPreview(){
 
   st.bits=bits;
   pvInfo.textContent=`Точно: 48 × ${(h/8).toFixed(3).replace('.',',')} мм (${W}×${h} точек)`;
-  prSt.textContent='Готов к печати'; prSt.className='st';
 }
 
-function ditherProtected(bufIn, origGray, w, h, thr){
+function ditherProtected(bufIn, origGray, w, h){
   const buf=new Float32Array(bufIn), out=new Uint8Array(w*h);
+  const thr=128;
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){
     const i=y*w+x;
     if(origGray[i]>=243){ out[i]=0; buf[i]=255; continue; }
@@ -425,29 +505,27 @@ function pkt(cmd,pay){
   return new Uint8Array([0x51,0x78,cmd,0x00,n&0xFF,(n>>8)&0xFF,...pay,crc8(pay),0xFF]);
 }
 
-async function writeRaw(bytes){
-  if(st.wr.properties && st.wr.properties.writeWithoutResponse && typeof st.wr.writeValueWithoutResponse==='function'){
-    await st.wr.writeValueWithoutResponse(bytes);
-  } else {
-    for(let i=0;i<bytes.length;i+=20){
-      await st.wr.writeValue(bytes.slice(i,i+20));
-    }
+// Отправка строго по 20 байт (лимит BLE), с проверкой ошибок
+async function sendPacket(p){
+  if(!st.connected) throw new Error('Принтер не подключён');
+  if(abortPrint) throw new Error(st.errorMsg||'Печать остановлена');
+  for(let i=0;i<p.length;i+=20){
+    if(abortPrint) throw new Error(st.errorMsg||'Печать остановлена');
+    const chunk=p.slice(i,i+20);
+    await st.wr.writeValue(chunk);
+    await new Promise(r=>setTimeout(r,6));
   }
 }
 
-const LINES_PER_PKT=4;
-const PACE_MS=20;
-
-async function sendPacketSmooth(p){
-  await writeRaw(p);
-  await new Promise(r=>setTimeout(r,PACE_MS));
-}
-
 $('#btnPrint').onclick=async()=>{
-  if(!st.connected){ prSt.textContent='Принтер не подключён'; prSt.className='st err'; return; }
-  if(!st.bits){ prSt.textContent='Нет фото'; prSt.className='st err'; return; }
+  if(!st.connected){ showErr('Принтер не подключён'); return; }
+  if(!st.bits){ showErr('Нет изображения для печати'); return; }
+  if(st.printing) return;
+  readFeed();
   const copies=Math.max(1,Math.min(10,parseInt($('#copies').value,10)||1));
   const btn=$('#btnPrint'); btn.disabled=true;
+  abortPrint=false; st.errorMsg='';
+  st.printing=true;
   prSt.textContent='Печать…'; prSt.className='st';
   try{
     for(let c=0;c<copies;c++) await printOnce();
@@ -455,39 +533,48 @@ $('#btnPrint').onclick=async()=>{
   }catch(e){
     prSt.textContent='Ошибка: '+(e.message||'связь потеряна');
     prSt.className='st err';
-  }finally{ btn.disabled=false; }
+    cSt.textContent=prSt.textContent; cSt.className='st err';
+  }finally{
+    st.printing=false;
+    btn.disabled=false;
+  }
 };
 
 async function printOnce(){
   const h=st.rows, bits=st.bits;
+  if(!st.wr) throw new Error('Нет соединения с принтером');
 
-  await sendPacketSmooth(pkt(0xBE,[0x00]));
-  await sendPacketSmooth(pkt(0xA9,[0x00]));
+  // Режим изображения
+  await sendPacket(pkt(0xBE,[0x00]));
+  // Энергия/чернота (2 байта) — поддерживается большинством MX11
+  const e=st.dark===0?0x02:(st.dark===2?0x06:(st.dark===3?0x08:0x04));
+  try{ await sendPacket(pkt(0xAF,[e,e])); }catch(_){}
+  // Обновление/старт
+  await sendPacket(pkt(0xA9,[0x00]));
 
-  let y=0;
-  while(y<h){
-    const count=Math.min(LINES_PER_PKT, h-y);
-    const payload=new Uint8Array(count*48);
-    for(let k=0;k<count;k++){
-      const rowOffset=(y+k)*W;
-      const dstOffset=k*48;
-      for(let x=0;x<W;x++){
-        if(bits[rowOffset+x]) payload[dstOffset+(x>>3)]|=(1<<(x&7));
-      }
-    }
-    await sendPacketSmooth(pkt(0xA2, Array.from(payload)));
-    y+=count;
+  // Строка за строкой, ровно h строк
+  for(let y=0;y<h;y++){
+    if(abortPrint || !st.connected) throw new Error(st.errorMsg||'Связь потеряна');
+    const row=new Uint8Array(48);
+    const off=y*W;
+    for(let x=0;x<W;x++) if(bits[off+x]) row[x>>3]|=(1<<(x&7));
+    await sendPacket(pkt(0xA2,Array.from(row)));
+    // Небольшая пауза, чтобы принтер успевал прогревать точки без рывков
+    await new Promise(r=>setTimeout(r,4));
   }
 
-  await sendPacketSmooth(pkt(0xA1,[0x00,0x00]));
-  await new Promise(r=>setTimeout(r,250));
+  // Выпуск ленты после печати (чтобы было удобно оторвать)
+  const feedRows=Math.max(0, Math.min(240, Math.round(st.feedMm*8)));
+  await sendPacket(pkt(0xA1,[feedRows&0xFF,(feedRows>>8)&0xFF]));
+  await new Promise(r=>setTimeout(r,350));
 }
 
+// Старт
 updateLen();
+readFeed();
 if(!navigator.bluetooth){
-  cSt.textContent='Web Bluetooth недоступен. Откройте в Chrome по https://...';
-  cSt.className='st err';
-  btnConn.disabled=true;
+  cSt.textContent='Web Bluetooth недоступен. Откройте в Chrome по HTTPS или localhost.';
+  cSt.className='st err'; btnConn.disabled=true;
 }
 })();
 </script>
