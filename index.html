@@ -230,6 +230,13 @@ btnConn.onclick=()=>connect(false);
 btnReconn.onclick=()=>connect(true);
 btnDisc.onclick=()=>{ if(st.dev&&st.dev.gatt.connected) st.dev.gatt.disconnect(); setConn(false); };
 
+// ИСПРАВЛЕНО: обработчик кнопки «Далее → Размер»
+go2.onclick=()=>{
+  if(!st.connected){ alert('Сначала подключите принтер'); return; }
+  updateLen();
+  show(2);
+};
+
 // 2. Размер
 const lenEl=$('#lenMm'), lenHint=$('#lenHint');
 function calcRows(mm){ return Math.max(1, Math.round(mm*8)); }
@@ -267,6 +274,12 @@ fileEl.onchange=e=>{
   fr.readAsDataURL(f);
 };
 
+// ИСПРАВЛЕНО: обработчик кнопки «Далее → Предпросмотр»
+go4.onclick=()=>{
+  if(!st.img){ alert('Сначала выберите фото'); return; }
+  show(4);
+};
+
 function resetCtrl(){
   $('#ox').value=0; $('#oxV').textContent='0';
   $('#oy').value=0; $('#oyV').textContent='0';
@@ -285,7 +298,7 @@ function drawImg(ctx,w,h){
   const iw=im.width, ih=im.height, rad=st.rot*Math.PI/180;
   const dw=st.rot%180===0?iw:ih;
   const dh=st.rot%180===0?ih:iw;
-  const scale=Math.max(w/dw, h/dh); // всегда весь лист
+  const scale=Math.max(w/dw, h/dh);
   const fw=dw*scale, fh=dh*scale;
   ctx.save();
   ctx.translate(w/2+(st.ox/100)*w, h/2+(st.oy/100)*h);
@@ -339,28 +352,24 @@ function buildPreview(){
     if(v>12 && v<243) mids++;
   }
 
-  // Если серых пикселей меньше 12% — это чистый Ч/Б рисунок/текст
   st.isLineArt = (mids / gray.length) < 0.12;
   let bits;
   if(st.isLineArt){
-    // Чистый Ч/Б без шума и точек в белом
     const thr = st.dark===0?150:(st.dark===1?128:(st.dark===2?105:85));
     bits = new Uint8Array(W*h);
     for(let i=0;i<gray.length;i++){
-      if(gray[i]>=243){ bits[i]=0; continue; } // белое — никогда не печатаем
-      if(gray[i]<=12){ bits[i]=1; continue; }  // чёрное — всегда сплошное
+      if(gray[i]>=243){ bits[i]=0; continue; }
+      if(gray[i]<=12){ bits[i]=1; continue; }
       bits[i] = gray[i] < thr ? 1 : 0;
     }
     modeSt.textContent='Режим: чёткий Ч/Б рисунок (без шума, белое не засыпается)';
     modeSt.className='st ok';
   } else {
-    // Фото: мягкий дизеринг, но чисто белое и чисто чёрное защищены
     const proc=new Float32Array(W*h);
     for(let i=0;i<gray.length;i++){
       let l=gray[i];
       if(l>=243){ proc[i]=255; continue; }
       if(l<=12){ proc[i]=0; continue; }
-      // мягкая коррекция по кнопке черноты
       if(st.dark===0) l=l*1.08+15;
       else if(st.dark===2) l=(l-128)*1.2+118;
       else if(st.dark===3) l=(l-128)*1.45+108;
@@ -385,7 +394,6 @@ function ditherProtected(bufIn, origGray, w, h, thr){
   const buf=new Float32Array(bufIn), out=new Uint8Array(w*h);
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){
     const i=y*w+x;
-    // Защита чистого белого и чистого чёрного: не принимаем и не отдаём ошибку
     if(origGray[i]>=243){ out[i]=0; buf[i]=255; continue; }
     if(origGray[i]<=12){ out[i]=1; buf[i]=0; continue; }
     const old=buf[i], nv=old<thr?0:255;
@@ -417,20 +425,18 @@ function pkt(cmd,pay){
   return new Uint8Array([0x51,0x78,cmd,0x00,n&0xFF,(n>>8)&0xFF,...pay,crc8(pay),0xFF]);
 }
 
-// Плавная потоковая отправка без "бжик-бжик"
 async function writeRaw(bytes){
   if(st.wr.properties && st.wr.properties.writeWithoutResponse && typeof st.wr.writeValueWithoutResponse==='function'){
     await st.wr.writeValueWithoutResponse(bytes);
   } else {
-    // fallback: режем на 20-байтные куски
     for(let i=0;i<bytes.length;i+=20){
       await st.wr.writeValue(bytes.slice(i,i+20));
     }
   }
 }
 
-const LINES_PER_PKT=4; // 4 строки = 192 байта на пакет
-const PACE_MS=20;      // пауза между пакетами, чтобы буфер не переполнялся и мотор не останавливался
+const LINES_PER_PKT=4;
+const PACE_MS=20;
 
 async function sendPacketSmooth(p){
   await writeRaw(p);
@@ -455,12 +461,9 @@ $('#btnPrint').onclick=async()=>{
 async function printOnce(){
   const h=st.rows, bits=st.bits;
 
-  // 1. Режим печати (картинка)
   await sendPacketSmooth(pkt(0xBE,[0x00]));
-  // 2. Обновление устройства
   await sendPacketSmooth(pkt(0xA9,[0x00]));
 
-  // 3. Отправляем строки пачками по 4 строки в одном 0xA2
   let y=0;
   while(y<h){
     const count=Math.min(LINES_PER_PKT, h-y);
@@ -476,7 +479,6 @@ async function printOnce(){
     y+=count;
   }
 
-  // 4. Нулевая подача после печати, чтобы длина была ровно заданной
   await sendPacketSmooth(pkt(0xA1,[0x00,0x00]));
   await new Promise(r=>setTimeout(r,250));
 }
