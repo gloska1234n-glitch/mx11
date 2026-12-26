@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MX11 Strict Print</title>
+<title>MX11 Smooth Print</title>
 <style>
 :root{--y:#FFD600;--bg:#F5F5F5;--t:#1A1A1A;--m:#6B6B6B;--err:#D32F2F;--ok:#2E7D32;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -78,7 +78,7 @@ canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FF
       <div class="opt sel" data-p="sticker">🏷️ Клеящаяся</div>
       <div class="opt" data-p="plain">📄 Обычная</div>
     </div>
-    <div class="hint" id="feedHint"></div>
+    <div class="hint">Подача после печати: 0 строк (длина строго по заданию).</div>
     <div class="row-b">
       <button class="btn btn-w" data-b="1">← Назад</button>
       <button class="btn btn-y" data-n="3">Далее → Фото</button>
@@ -88,7 +88,7 @@ canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FF
   <!-- 3: Фото -->
   <div class="step" id="s3">
     <h2>Загрузить фото</h2>
-    <p class="sub">Фото заполняет всю ширину 48 мм и всю заданную длину без растяжения (лишнее обрезается).</p>
+    <p class="sub">Фото автоматически заполняет всю ширину 48 мм и всю заданную длину (лишнее обрезается, без растяжения).</p>
     <input type="file" id="file" accept="image/*" style="display:none">
     <button class="btn btn-y" id="pick">📷 Выбрать фото</button>
     <div id="edArea" class="hidden" style="margin-top:12px">
@@ -97,7 +97,6 @@ canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FF
         <label>Поворот</label>
         <button class="btn btn-w" id="rot" style="width:auto;padding:8px 12px;font-size:14px">↻ 90°</button>
       </div>
-      <div class="rng"><label>Масштаб</label><input type="range" id="sc" min="50" max="300" value="100"><span class="v" id="scV">100%</span></div>
       <div class="rng"><label>Сдвиг X</label><input type="range" id="ox" min="-100" max="100" value="0"><span class="v" id="oxV">0</span></div>
       <div class="rng"><label>Сдвиг Y</label><input type="range" id="oy" min="-100" max="100" value="0"><span class="v" id="oyV">0</span></div>
       <div class="card">
@@ -117,7 +116,8 @@ canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FF
     <h2>Предпросмотр</h2>
     <p class="sub">Так ляжет на бумагу: ровно заданная длина, чёрно-белый режим.</p>
     <div class="cw"><canvas id="pvC" width="384" height="162"></canvas></div>
-    <div class="hint" id="pvInfo" style="margin-bottom:10px"></div>
+    <div class="hint" id="pvInfo" style="margin-bottom:6px"></div>
+    <div class="st" id="modeSt" style="margin-bottom:10px"></div>
     <div class="card">
       <label>Чернота печати</label>
       <div class="dark-grid">
@@ -126,14 +126,14 @@ canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FF
         <div class="dark-btn" data-d="2">🌑 Темнее</div>
         <div class="dark-btn" data-d="3">⚫ Чёрным-чёрным</div>
       </div>
-      <div class="hint">Меняет плотность точек и энергию нагрева.</div>
+      <div class="hint">Для Ч/Б рисунков белое остаётся белым, чёрное — сплошным. Для фото добавляется мягкий дизеринг.</div>
     </div>
     <div class="card">
       <label for="copies">Копии</label>
       <input type="number" id="copies" value="1" min="1" max="10" step="1">
     </div>
     <div class="st" id="prSt">Готов к печати</div>
-    <button class="btn btn-y" id="btnPrint">🖨️ Напечатать точно</button>
+    <button class="btn btn-y" id="btnPrint">🖨️ Напечатать плавно</button>
     <div class="row-b"><button class="btn btn-w" data-b="3">← Назад</button></div>
   </div>
 
@@ -142,12 +142,12 @@ canvas{max-width:100%;height:auto;display:block;border-radius:6px;background:#FF
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-const W=384; // 48 мм, 8 точек/мм
+const W=384;
 const st={
   dev:null,srv:null,wr:null,connected:false,
   paper:'sticker',lenMm:20.3,
-  img:null,rot:0,sc:1,ox:0,oy:0,cap:'',capSz:16,
-  dark:1,bits:null,rows:162
+  img:null,rot:0,ox:0,oy:0,cap:'',capSz:16,
+  dark:1,bits:null,rows:162,isLineArt:false
 };
 
 const steps={1:$('#s1'),2:$('#s2'),3:$('#s3'),4:$('#s4')};
@@ -230,20 +230,16 @@ btnConn.onclick=()=>connect(false);
 btnReconn.onclick=()=>connect(true);
 btnDisc.onclick=()=>{ if(st.dev&&st.dev.gatt.connected) st.dev.gatt.disconnect(); setConn(false); };
 
-// 2. Точный размер в мм
-const lenEl=$('#lenMm'), lenHint=$('#lenHint'), feedHint=$('#feedHint');
-function calcRows(mm){
-  // 8 точек на 1 мм; округляем до целой строки (1 строка = 0.125 мм)
-  return Math.max(1, Math.round(mm*8));
-}
+// 2. Размер
+const lenEl=$('#lenMm'), lenHint=$('#lenHint');
+function calcRows(mm){ return Math.max(1, Math.round(mm*8)); }
 function updateLen(){
   let v=parseFloat(lenEl.value.replace(',','.'));
   if(!v||v<3||v>300){ v=20.3; lenEl.value='20.3'; }
   st.lenMm=v;
   st.rows=calcRows(v);
   const realMm=st.rows/8;
-  lenHint.textContent=`Строк: ${st.rows} → точная длина печати: ${realMm.toFixed(3).replace('.',',')} мм (1 строка = 0,125 мм)`;
-  feedHint.textContent='Лишняя подача после печати: 0 строк (длина строго по заданию).';
+  lenHint.textContent=`Строк: ${st.rows} → точная длина: ${realMm.toFixed(3).replace('.',',')} мм (1 строка = 0,125 мм)`;
   if(st.img) drawEd();
 }
 lenEl.oninput=updateLen;
@@ -261,7 +257,7 @@ fileEl.onchange=e=>{
   fr.onload=ev=>{
     const im=new Image();
     im.onload=()=>{
-      st.img=im; st.rot=0; st.sc=1; st.ox=0; st.oy=0; st.cap='';
+      st.img=im; st.rot=0; st.ox=0; st.oy=0; st.cap='';
       $('#cap').value=''; resetCtrl();
       edArea.classList.remove('hidden'); go4.disabled=false;
       drawEd();
@@ -272,14 +268,12 @@ fileEl.onchange=e=>{
 };
 
 function resetCtrl(){
-  $('#sc').value=100; $('#scV').textContent='100%';
   $('#ox').value=0; $('#oxV').textContent='0';
   $('#oy').value=0; $('#oyV').textContent='0';
   $('#capSz').value=16; $('#capSzV').textContent='16';
 }
 
 $('#rot').onclick=()=>{ st.rot=(st.rot+90)%360; drawEd(); };
-$('#sc').oninput=e=>{ st.sc=e.target.value/100; $('#scV').textContent=e.target.value+'%'; drawEd(); };
 $('#ox').oninput=e=>{ st.ox=+e.target.value; $('#oxV').textContent=e.target.value; drawEd(); };
 $('#oy').oninput=e=>{ st.oy=+e.target.value; $('#oyV').textContent=e.target.value; drawEd(); };
 $('#cap').oninput=e=>{ st.cap=e.target.value; drawEd(); };
@@ -291,8 +285,7 @@ function drawImg(ctx,w,h){
   const iw=im.width, ih=im.height, rad=st.rot*Math.PI/180;
   const dw=st.rot%180===0?iw:ih;
   const dh=st.rot%180===0?ih:iw;
-  // cover: всегда заполняет всю ширину 384 и всю высоту h без искажений
-  const scale=Math.max(w/dw, h/dh)*st.sc;
+  const scale=Math.max(w/dw, h/dh); // всегда весь лист
   const fw=dw*scale, fh=dh*scale;
   ctx.save();
   ctx.translate(w/2+(st.ox/100)*w, h/2+(st.oy/100)*h);
@@ -317,8 +310,8 @@ function drawEd(){
   drawImg(ctx,W,h);
 }
 
-// 4. Предпросмотр + дизеринг
-const pvC=$('#pvC'), pvInfo=$('#pvInfo'), prSt=$('#prSt');
+// 4. Предпросмотр и умный Ч/Б
+const pvC=$('#pvC'), pvInfo=$('#pvInfo'), modeSt=$('#modeSt'), prSt=$('#prSt');
 $$('.dark-btn').forEach(b=>b.onclick=()=>{
   $$('.dark-btn').forEach(x=>x.classList.remove('sel'));
   b.classList.add('sel'); st.dark=+b.dataset.d; buildPreview();
@@ -338,16 +331,47 @@ function buildPreview(){
 
   const id=octx.getImageData(0,0,W,h);
   const gray=new Uint8Array(W*h);
+  let mids=0;
   for(let i=0;i<id.data.length;i+=4){
-    let l=0.299*id.data[i]+0.587*id.data[i+1]+0.114*id.data[i+2];
-    if(st.dark===0) l=l*1.15+25;
-    else if(st.dark===2) l=(l-128)*1.35+115;
-    else if(st.dark===3) l=(l-128)*1.8+95;
-    gray[i/4]=Math.max(0,Math.min(255,Math.round(l)));
+    const l=0.299*id.data[i]+0.587*id.data[i+1]+0.114*id.data[i+2];
+    const v=Math.round(l);
+    gray[i/4]=v;
+    if(v>12 && v<243) mids++;
   }
 
-  const thr=st.dark===0?160:(st.dark===3?95:128);
-  const bits=dither(gray,W,h,thr,st.dark);
+  // Если серых пикселей меньше 12% — это чистый Ч/Б рисунок/текст
+  st.isLineArt = (mids / gray.length) < 0.12;
+  let bits;
+  if(st.isLineArt){
+    // Чистый Ч/Б без шума и точек в белом
+    const thr = st.dark===0?150:(st.dark===1?128:(st.dark===2?105:85));
+    bits = new Uint8Array(W*h);
+    for(let i=0;i<gray.length;i++){
+      if(gray[i]>=243){ bits[i]=0; continue; } // белое — никогда не печатаем
+      if(gray[i]<=12){ bits[i]=1; continue; }  // чёрное — всегда сплошное
+      bits[i] = gray[i] < thr ? 1 : 0;
+    }
+    modeSt.textContent='Режим: чёткий Ч/Б рисунок (без шума, белое не засыпается)';
+    modeSt.className='st ok';
+  } else {
+    // Фото: мягкий дизеринг, но чисто белое и чисто чёрное защищены
+    const proc=new Float32Array(W*h);
+    for(let i=0;i<gray.length;i++){
+      let l=gray[i];
+      if(l>=243){ proc[i]=255; continue; }
+      if(l<=12){ proc[i]=0; continue; }
+      // мягкая коррекция по кнопке черноты
+      if(st.dark===0) l=l*1.08+15;
+      else if(st.dark===2) l=(l-128)*1.2+118;
+      else if(st.dark===3) l=(l-128)*1.45+108;
+      proc[i]=Math.max(16, Math.min(242, l));
+    }
+    const thr=128;
+    bits = ditherProtected(proc, gray, W, h, thr);
+    modeSt.textContent='Режим: фото (плавный дизеринг, белое и чёрное сохранены)';
+    modeSt.className='st';
+  }
+
   pctx.fillStyle='#FFF'; pctx.fillRect(0,0,W,h);
   pctx.fillStyle='#000';
   for(let y=0;y<h;y++) for(let x=0;x<W;x++) if(bits[y*W+x]) pctx.fillRect(x,y,1,1);
@@ -357,21 +381,24 @@ function buildPreview(){
   prSt.textContent='Готов к печати'; prSt.className='st';
 }
 
-function dither(gray,w,h,thr,mode){
-  const buf=new Float32Array(gray), out=new Uint8Array(w*h);
+function ditherProtected(bufIn, origGray, w, h, thr){
+  const buf=new Float32Array(bufIn), out=new Uint8Array(w*h);
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){
-    const i=y*w+x, old=buf[i], nv=old<thr?0:255;
+    const i=y*w+x;
+    // Защита чистого белого и чистого чёрного: не принимаем и не отдаём ошибку
+    if(origGray[i]>=243){ out[i]=0; buf[i]=255; continue; }
+    if(origGray[i]<=12){ out[i]=1; buf[i]=0; continue; }
+    const old=buf[i], nv=old<thr?0:255;
     out[i]=nv===0?1:0;
     const e=(old-nv)/8;
-    if(mode===3){
-      if(x+1<w) buf[i+1]+=e*0.6;
-      if(y+1<h) buf[i+w]+=e*0.6;
-    }else{
-      if(x+1<w) buf[i+1]+=e;
-      if(x+2<w) buf[i+2]+=e;
-      if(y+1<h){ if(x>0) buf[i+w-1]+=e; buf[i+w]+=e; if(x+1<w) buf[i+w+1]+=e; }
-      if(y+2<h) buf[i+2*w]+=e;
+    if(x+1<w && origGray[i+1]>12 && origGray[i+1]<243) buf[i+1]+=e;
+    if(x+2<w && origGray[i+2]>12 && origGray[i+2]<243) buf[i+2]+=e;
+    if(y+1<h){
+      if(x>0 && origGray[i+w-1]>12 && origGray[i+w-1]<243) buf[i+w-1]+=e;
+      if(origGray[i+w]>12 && origGray[i+w]<243) buf[i+w]+=e;
+      if(x+1<w && origGray[i+w+1]>12 && origGray[i+w+1]<243) buf[i+w+1]+=e;
     }
+    if(y+2<h && origGray[i+2*w]>12 && origGray[i+2*w]<243) buf[i+2*w]+=e;
   }
   return out;
 }
@@ -389,11 +416,25 @@ function pkt(cmd,pay){
   const n=pay.length;
   return new Uint8Array([0x51,0x78,cmd,0x00,n&0xFF,(n>>8)&0xFF,...pay,crc8(pay),0xFF]);
 }
-async function send(p){
-  for(let i=0;i<p.length;i+=20){
-    await st.wr.writeValue(p.slice(i,i+20));
-    await new Promise(r=>setTimeout(r,18));
+
+// Плавная потоковая отправка без "бжик-бжик"
+async function writeRaw(bytes){
+  if(st.wr.properties && st.wr.properties.writeWithoutResponse && typeof st.wr.writeValueWithoutResponse==='function'){
+    await st.wr.writeValueWithoutResponse(bytes);
+  } else {
+    // fallback: режем на 20-байтные куски
+    for(let i=0;i<bytes.length;i+=20){
+      await st.wr.writeValue(bytes.slice(i,i+20));
+    }
   }
+}
+
+const LINES_PER_PKT=4; // 4 строки = 192 байта на пакет
+const PACE_MS=20;      // пауза между пакетами, чтобы буфер не переполнялся и мотор не останавливался
+
+async function sendPacketSmooth(p){
+  await writeRaw(p);
+  await new Promise(r=>setTimeout(r,PACE_MS));
 }
 
 $('#btnPrint').onclick=async()=>{
@@ -413,27 +454,36 @@ $('#btnPrint').onclick=async()=>{
 
 async function printOnce(){
   const h=st.rows, bits=st.bits;
-  await send(pkt(0xBE,[0x00])); // режим картинки
-  // энергия нагрева (если принтер поддерживает)
-  const energy=st.dark===0?50:(st.dark===2?80:(st.dark===3?100:65));
-  try{ await send(pkt(0xAF,[energy,0x00])); }catch(_){}
-  await send(pkt(0xA9,[0x00]));
 
-  // РОВНО h строк, ни строкой больше
-  for(let y=0;y<h;y++){
-    const row=new Uint8Array(48);
-    for(let x=0;x<W;x++) if(bits[y*W+x]) row[x>>3]|=(1<<(x&7));
-    await send(pkt(0xA2,Array.from(row)));
+  // 1. Режим печати (картинка)
+  await sendPacketSmooth(pkt(0xBE,[0x00]));
+  // 2. Обновление устройства
+  await sendPacketSmooth(pkt(0xA9,[0x00]));
+
+  // 3. Отправляем строки пачками по 4 строки в одном 0xA2
+  let y=0;
+  while(y<h){
+    const count=Math.min(LINES_PER_PKT, h-y);
+    const payload=new Uint8Array(count*48);
+    for(let k=0;k<count;k++){
+      const rowOffset=(y+k)*W;
+      const dstOffset=k*48;
+      for(let x=0;x<W;x++){
+        if(bits[rowOffset+x]) payload[dstOffset+(x>>3)]|=(1<<(x&7));
+      }
+    }
+    await sendPacketSmooth(pkt(0xA2, Array.from(payload)));
+    y+=count;
   }
 
-  // Подача после печати: 0 строк, чтобы длина не увеличивалась
-  await send(pkt(0xA1,[0x00,0x00]));
-  await new Promise(r=>setTimeout(r,300));
+  // 4. Нулевая подача после печати, чтобы длина была ровно заданной
+  await sendPacketSmooth(pkt(0xA1,[0x00,0x00]));
+  await new Promise(r=>setTimeout(r,250));
 }
 
 updateLen();
 if(!navigator.bluetooth){
-  cSt.textContent='Web Bluetooth недоступен. Откройте в Chrome по https://gloska1234n-glitch.github.io/mx11/';
+  cSt.textContent='Web Bluetooth недоступен. Откройте в Chrome по https://...';
   cSt.className='st err';
   btnConn.disabled=true;
 }
