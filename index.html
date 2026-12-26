@@ -96,7 +96,7 @@
     <button class="btn btn-white" id="btnReconnect" style="margin-top:10px; display:none;">🔄 Переподключить</button>
     <button class="btn btn-white" id="btnDisconnect" style="margin-top:10px; display:none;">✖ Отключить</button>
     <div class="hint">Если принтер не появляется — выключите и включите его, затем нажмите «Подключить» снова.</div>
-    <div class="back-row"><button class="btn btn-yellow" id="toStep2" disabled>Далее → Бумага</button></div>
+    <div class="back-row"><button class="btn btn-yellow" id="toStep2" data-next="2" disabled>Далее → Бумага</button></div>
   </div>
 
   <div class="step" id="step2">
@@ -147,7 +147,7 @@
     </div>
     <div class="back-row">
       <button class="btn btn-white" data-back="3">← Назад</button>
-      <button class="btn btn-yellow" id="toStep5" disabled>Далее → Предпросмотр</button>
+      <button class="btn btn-yellow" id="toStep5" data-next="5" disabled>Далее → Предпросмотр</button>
     </div>
   </div>
 
@@ -193,6 +193,7 @@
     steps[n].classList.add('active');
     if (n === 5) updatePreview();
   }
+
   $$('[data-back]').forEach(b => b.addEventListener('click', () => showStep(+b.dataset.back)));
   $$('[data-next]').forEach(b => b.addEventListener('click', () => {
     const t = +b.dataset.next;
@@ -202,8 +203,15 @@
       state.lengthCm = v;
       $('#summaryLength').textContent = v.toFixed(2).replace('.', ',');
     }
-    if (t === 5) { if (!state.image) { alert('Сначала фото'); return; } captureEditor(); }
-    if (t === 6 && !state.connected) { alert('Принтер не подключён'); showStep(1); return; }
+    if (t === 5) {
+      if (!state.image) { alert('Сначала выберите фото'); return; }
+      captureEditor();
+    }
+    if (t === 6 && !state.connected) {
+      alert('Принтер не подключён');
+      showStep(1);
+      return;
+    }
     showStep(t);
   }));
 
